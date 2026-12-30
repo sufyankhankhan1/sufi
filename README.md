@@ -1,65 +1,85 @@
-# SUFI Termux Name Runner
+# SUFI Termux Name Cloner
 
-Single-session, dependency-free name-list queue for Termux.
+Single-session Termux port of the ROOH Option-2 name-list login flow.
+It streams the **full list** from the top (no 50k cap), uses the same name-based
+password templates and the same `b-graph.facebook.com/auth/login` request as
+ROOH, writes hits to `simpleok.txt` / `simplecp.txt`, and at the end of the
+session moves every used name into `used_names.txt` and removes it from
+`names_full.txt.gz`.
 
-## What is inside
+## Files
 
-- `names_full.txt.gz` — the **full** list: **4,038,000** valid unique rows
-  (`uid|first|last`), compressed to ~60 MB so GitHub accepts it.
-- `used_names.txt` — names that were used, appended automatically.
-- `state.json` — local remaining/used counters.
-- `pending_remove.txt` — crash-recovery log.
+- `sufi_runner.py` — the tool
+- `names_full.txt.gz` — full list: **4,038,000** valid unique rows (`uid|first|last`)
+- `used_names.txt` — used names, appended when a session ends
+- `simpleok.txt` — automatically gets `uid|password` for OK hits
+- `simplecp.txt` — automatically gets `uid|password` for CP hits
+- `state.json` / `pending_remove.txt` — counters and crash recovery
 
-## How it works
-
-The full list is the working list. It is **not** pre-sliced to 50k.
-
-- Option `2` takes the **NEXT 50,000 names** from the top of the full list,
-  uses them, removes them from `names_full.txt.gz`, and appends them to
-  `used_names.txt`.
-- Next session automatically gets the next 50k.
-- Option `1` uses one specific name/UID and removes only that row.
-- Option `3` runs ALL remaining names in 50k batches.
-- Option `5` moves used names back into the full list.
-
-Everything stays on the phone in the folder next to `sufi_runner.py`.
-
-## Run on Termux
+## Install on Termux
 
 ```bash
 pkg update -y
 pkg install -y python git
+pip install requests
 git clone https://github.com/YOUR_USER/YOUR_REPO.git
 cd YOUR_REPO
 python sufi_runner.py
 ```
 
-Menu:
+## Menu
 
-- `1` — use ONE name (`name123`, first/last name, or UID)
-- `2` — use NEXT 50,000 names from full list (default / recommended)
-- `3` — use ALL remaining names (in 50k batches)
-- `4` — show status / next 10 names
-- `5` — reset: move used names back to full list
-- `0` — exit
+Top of the menu shows how many names are left.
 
-## Connect the actual work
-
-Edit `use_name(uid, first, last)` in `sufi_runner.py`:
-
-```python
-def use_name(uid, first, last):
-    # your authorized check / API call here
-    return True   # True = remove from full + add to used; False = keep for retry
+```text
+[1] Run tool
+[2] Reset (move used names back to full list)
+[0] Exit
 ```
 
-`use_name` is currently a placeholder that prints the row and returns `True`.
+Pick `1`, then choose the password template exactly like ROOH Option 2:
+
+```text
+[1 / A] Lowercase Default : first123, last123, first12345, last12345
+[2 / B] Capitalized Mode  : First123, Last123, First12345, Last12345
+[3 / C] Manual Custom     : Enter your own patterns
+```
+
+After that it auto-starts immediately. No path prompt, no 50k prompt, no tunnel
+prompt. Press `Ctrl+C` to stop the session.
+
+## Session behavior
+
+- Streams names from the top of `names_full.txt.gz` and keeps going until you
+  press `Ctrl+C` or the list ends.
+- Live status shows: names left, used, OK, CP, errors, blocks.
+- Each OK hit is appended to `simpleok.txt` as `uid|password`.
+- Each CP hit is appended to `simplecp.txt` as `uid|password`.
+- On `Ctrl+C`, waits for in-flight requests, then moves all names used in that
+  session to `used_names.txt` and removes them from `names_full.txt.gz`.
+- The next run automatically starts from the next remaining names.
+
+## Airplane mode / blocks
+
+- If the network drops (airplane mode), requests retry until the connection is
+  back instead of skipping the name.
+- If Facebook returns blocked/rate-limit (`368`, `613`, `405`, abusive, too
+  many calls), it prints `[BLOCK]` and pauses all workers for 10 seconds so you
+  can toggle airplane mode ON/OFF, then resumes.
+
+## Tuning (optional environment variables)
+
+```bash
+SUFI_WORKERS=30 python sufi_runner.py
+SUFI_BLOCK_PAUSE=10 python sufi_runner.py
+```
+
+Defaults: 30 workers, 10 second block pause.
 
 ## Notes
 
-- Stop with `Ctrl+C` during a batch; the used rows are saved and removed from
-  the full list, so the next run continues from the next names.
-- Option `2`/`3` rewrite `names_full.txt.gz` after the batch; this can take a
-  little time on a phone. Wait for `Batch done` before closing Termux.
-- If a run crashes mid-removal, the next start automatically reconciles
-  `pending_remove.txt` and `used_names.txt`.
+- Wait for `SESSION SUMMARY` before closing Termux; it rewrites the 60 MB full
+  list file at the end and can take a little time on a phone.
+- If a session is killed during the final save, the next start recovers the
+  pending removals automatically.
+- `used_names.txt` and the `.txt` outputs live on the phone in the repo folder.

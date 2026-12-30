@@ -1,2 +1,1 @@
-# No extra packages required for the queue runner.
-# Standard library only (Termux: pkg install python).
+requests
