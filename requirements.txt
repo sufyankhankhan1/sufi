@@ -1,1 +1,2 @@
-requests
+# No extra packages required.
+# Standard library only (Termux: pkg install python).
