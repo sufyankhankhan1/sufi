@@ -7,8 +7,9 @@ ROOH, writes hits to `simpleok.txt` / `simplecp.txt`, and at the end of the
 session moves every used name into `used_names.txt` and removes it from
 `names_full.txt.gz`.
 
-Uses an asyncio raw HTTP/1.1 keep-alive engine (30 async workers, same style as
-ROOH Lite engine method A) and standard library only — no `pip install` needed.
+Uses an asyncio raw HTTP/1.1 keep-alive engine (50 async workers, random iPhone
+UA per request like ROOH method A, no 10s block pause) and standard library
+only — no `pip install` needed.
 
 ## Files
 
@@ -54,9 +55,10 @@ prompt. Press `Ctrl+C` to stop the session.
 
 - Streams names from the top of `names_full.txt.gz` and keeps going until you
   press `Ctrl+C` or the list ends.
-- Runs a **fixed single-line HUD** that stays in one place and just updates:
-  `Checked:1,173 Left:327 OK:5 CP:5 595/s`
-  (expands to include Speed/Peak/Err/Blk on wider screens)
+- Runs a **fixed single-line HUD** that stays in one place and just updates
+  Checked / Speed / OK / CP / Blk (no Left in the live line; names left is on
+  the menu top):
+  `Checked:1,173 595/s OK:5 CP:5 Blk:0`
 - No line is printed per account; only OK/CP hit lines appear above the HUD.
 - Hits look like ROOH: `[OK] (SUFI-NAME) = uid = pw = year` and
   `[CP] (SUFI-NAME CP) = uid = pw = year`
@@ -70,18 +72,17 @@ prompt. Press `Ctrl+C` to stop the session.
 
 - If the network drops (airplane mode), requests retry until the connection is
   back instead of skipping the name.
-- If Facebook returns blocked/rate-limit (`368`, `613`, `405`, abusive, too
-  many calls), it prints `[BLOCK]` and pauses all workers for 10 seconds so you
-  can toggle airplane mode ON/OFF, then resumes.
+- No auto pause: `368` / `613` / rate-limit blocks just count in `Blk` and the
+  run keeps going immediately. `405` / abusive is treated like ROOH name mode
+  (counted as a real reply and next password template is tried).
 
 ## Tuning (optional environment variables)
 
 ```bash
-SUFI_WORKERS=30 python sufi_runner.py
-SUFI_BLOCK_PAUSE=10 python sufi_runner.py
+SUFI_WORKERS=50 python sufi_runner.py
 ```
 
-Defaults: 30 workers, 10 second block pause.
+Default: 50 workers. Raise/lower it depending on your 4G/IP block rate.
 
 ## Notes
 
