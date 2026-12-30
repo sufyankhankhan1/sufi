@@ -52,7 +52,10 @@ prompt. Press `Ctrl+C` to stop the session.
 
 - Streams names from the top of `names_full.txt.gz` and keeps going until you
   press `Ctrl+C` or the list ends.
-- Live status shows: names left, used, OK, CP, errors, blocks.
+- Live status line same style as ROOH:
+  `OK:.. | CP:.. | Speed:../s (Pk:../s) | Checked:.. | Left:.. | Err:.. Blk:..`
+- Hits print like ROOH `[OK] (SUFI-NAME) = uid = pw = year` and
+  `[CP] (SUFI-NAME CP) = uid = pw = year`
 - Each OK hit is appended to `simpleok.txt` as `uid|password`.
 - Each CP hit is appended to `simplecp.txt` as `uid|password`.
 - On `Ctrl+C`, waits for in-flight requests, then moves all names used in that
