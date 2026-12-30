@@ -7,9 +7,9 @@ ROOH, writes hits to `simpleok.txt` / `simplecp.txt`, and at the end of the
 session moves every used name into `used_names.txt` and removes it from
 `names_full.txt.gz`.
 
-Uses an asyncio raw HTTP/1.1 keep-alive engine (50 async workers, random iPhone
-UA per request like ROOH method A, no 10s block pause) and standard library
-only — no `pip install` needed.
+Uses the `requests` library with keep-alive `requests.Session` per thread
+(50 workers, random iPhone UA per request like ROOH method A, no 10s block
+pause).
 
 ## Files
 
@@ -25,6 +25,7 @@ only — no `pip install` needed.
 ```bash
 pkg update -y
 pkg install -y python git
+pip install requests
 git clone https://github.com/YOUR_USER/YOUR_REPO.git
 cd YOUR_REPO
 python sufi_runner.py
