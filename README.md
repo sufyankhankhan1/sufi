@@ -8,8 +8,8 @@ session moves every used name into `used_names.txt` and removes it from
 `names_full.txt.gz`.
 
 Uses the `requests` library with keep-alive `requests.Session` per thread
-(50 workers, random iPhone UA per request like ROOH method A, no 10s block
-pause).
+(default 5 workers for safer single-IP rate, random iPhone UA per request like
+ROOH method A, no 10s block pause).
 
 ## Files
 
@@ -80,10 +80,11 @@ prompt. Press `Ctrl+C` to stop the session.
 ## Tuning (optional environment variables)
 
 ```bash
-SUFI_WORKERS=50 python sufi_runner.py
+SUFI_WORKERS=5 python sufi_runner.py
 ```
 
-Default: 50 workers. Raise/lower it depending on your 4G/IP block rate.
+Default: 5 workers. For a clean-IP ramp test start at 1–2 workers, then step up
+(2 → 3 → 5 → 10) only while `Blk` stays 0.
 
 ## Notes
 

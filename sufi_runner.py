@@ -50,9 +50,9 @@ USED_HEADER = "# Used names - appended by sufi_runner.py\n"
 
 ENDPOINT = os.environ.get("SUFI_ENDPOINT", "https://b-graph.facebook.com/auth/login")
 try:
-    WORKERS = max(1, min(150, int(os.environ.get("SUFI_WORKERS", "50"))))
+    WORKERS = max(1, min(150, int(os.environ.get("SUFI_WORKERS", "5"))))
 except Exception:
-    WORKERS = 50
+    WORKERS = 5
 REQUEST_TIMEOUT = 8.0
 
 RANDOM_IPHONE_UAS = [
